@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Products visible to everyone (or switch to isSignedIn() if you want auth required)
+    match /products/{productId} {
+      allow read: if true;            // or isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Notifications: only the owner can read/write their notifications
+    match /notifications/{notifId} {
+      allow read, update, delete: if isSignedIn()
+        && request.auth.uid == resource.data.userId;
+      allow create: if isSignedIn()
+        && request.auth.uid == request.resource.data.userId;
+    }
+
+    // User cart: only the owner
+    match /userCarts/{uid} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Orders: user can create/read their own; admin can read all
+    match /orders/{orderId} {
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid;
+      allow read: if isSignedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    // Chats: readable/writable by the user and admins
+    match /chats/{uid} {
+      allow read, write: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+
+      match /messages/{msgId} {
+        allow read, write: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      }
+    }
+
+    // Users document itself: user can read/update their own profile; admin can write any
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == uid;
+      allow update: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+  }
+}

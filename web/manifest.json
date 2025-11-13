@@ -1,0 +1,23 @@
+{
+    "name": "AJ Tech Store",
+    "short_name": "AJ Tech Store",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#FFFFFF",
+    "theme_color": "#424242",
+    "description": "A new Flutter project.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/att.q_6vsq1dXMinDbMfLdEyaUUqIUjtMOaVYYaV6WRPApE.jpeg",
+            "sizes": "192x192",
+            "type": "image/jpeg"
+        },
+        {
+            "src": "icons/att.q_6vsq1dXMinDbMfLdEyaUUqIUjtMOaVYYaV6WRPApE.jpeg",
+            "sizes": "512x512",
+            "type": "image/jpeg"
+        }
+    ]
+}
